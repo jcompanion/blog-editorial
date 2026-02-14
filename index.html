@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Quiet Revolution in Interface Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --dark: #111827;
+  --text: #1F2937;
+  --medium: #6B7280;
+  --light-border: #F3F4F6;
+  --subtle-bg: #F5F5F5;
+  --label: #9CA3AF;
+  --accent: #111827;
+  --font-serif: 'Lora', Georgia, serif;
+  --font-sans: 'Satoshi', -apple-system, sans-serif;
+}
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141414;
+    --surface: #1A1A1A;
+    --dark: #F5F5F5;
+    --text: #E0E0E0;
+    --medium: #9CA3AF;
+    --light-border: #2A2A2A;
+    --subtle-bg: #1F1F1F;
+    --label: #6B7280;
+    --accent: #F5F5F5;
+  }
+}
+html[data-theme="dark"] {
+  --bg: #141414;
+  --surface: #1A1A1A;
+  --dark: #F5F5F5;
+  --text: #E0E0E0;
+  --medium: #9CA3AF;
+  --light-border: #2A2A2A;
+  --subtle-bg: #1F1F1F;
+  --label: #6B7280;
+  --accent: #F5F5F5;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-serif);
+  background: var(--bg);
+  color: var(--dark);
+  max-width: 375px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scroll Progress Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 375px;
+  height: 3px;
+  background: transparent;
+  z-index: 200;
+}
+.scroll-progress .bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 50ms linear;
+}
+
+/* Fixed Nav Header — smart sticky */
+.nav-header {
+  position: fixed;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  width: 375px;
+  height: 56px;
+  background: rgba(250,250,250,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--light-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+@media (prefers-color-scheme: dark) {
+  .nav-header { background: rgba(20,20,20,0.92); }
+}
+html[data-theme="dark"] .nav-header { background: rgba(20,20,20,0.92); }
+.nav-header.hidden { transform: translateX(-50%) translateY(-62px); }
+.nav-header .category {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+.nav-icon {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--dark);
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.nav-icon:active { background: var(--subtle-bg); }
+.nav-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Hero & Meta */
+.hero-section { padding: 80px 24px 0; }
+.hero-section h1 {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.18;
+  color: var(--dark);
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.hero-section .subtitle {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--medium);
+  line-height: 1.55;
+  margin-bottom: 24px;
+}
+.author-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.author-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  flex-shrink: 0;
+}
+.author-info .name {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+}
+.author-info .meta {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--label);
+  display: flex; align-items: center; gap: 6px;
+}
+.meta-dot { width: 2px; height: 2px; border-radius: 50%; background: var(--label); }
+.hero-image {
+  width: calc(100% + 48px);
+  margin-left: -24px;
+  aspect-ratio: 16/9;
+  background: var(--subtle-bg);
+  overflow: hidden;
+  position: relative;
+}
+.hero-image img { width: 100%; height: 100%; object-fit: cover; }
+.hero-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.04) 100%);
+}
+.hero-caption {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--label);
+  padding: 8px 24px 0;
+  font-style: italic;
+}
+
+/* TL;DR Summary Card */
+.tldr-card {
+  margin: 24px 24px 0;
+  padding: 16px 20px;
+  background: var(--subtle-bg);
+  border-radius: 12px;
+  border-left: 3px solid var(--accent);
+}
+.tldr-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--label);
+  margin-bottom: 8px;
+}
+.tldr-card p {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* Editorial Body */
+.editorial-body { padding: 28px 24px 8px; }
+.editorial-body p {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+.drop-cap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-weight: 600;
+  float: left;
+  line-height: 0.78;
+  margin-right: 10px;
+  margin-top: 6px;
+  color: var(--dark);
+}
+.editorial-body h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--dark);
+  margin: 40px 0 16px;
+  line-height: 1.3;
+}
+.editorial-body blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 20px;
+  margin: 32px 0;
+}
+.editorial-body blockquote p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--dark);
+  margin-bottom: 8px;
+}
+.editorial-body blockquote cite {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--label);
+}
+
+/* Tag pills */
+.tag-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 24px 24px;
+}
+.tag-pill {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--medium);
+  background: var(--subtle-bg);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--light-border);
+}
+
+/* Divider */
+.section-divider {
+  width: 40px;
+  height: 1px;
+  background: var(--light-border);
+  margin: 0 auto 0;
+}
+
+/* Collapsible Sections */
+.collapsible-section { border-top: 1px solid var(--light-border); }
+.section-header {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.section-header .label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--label);
+}
+.section-header .chevron {
+  width: 16px; height: 16px;
+  color: var(--label);
+  transition: transform 0.3s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.section-header .chevron svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.section-header.open .chevron { transform: rotate(180deg); }
+.section-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+  padding: 0 24px;
+}
+.section-content.open {
+  max-height: 600px;
+  padding: 0 24px 24px;
+}
+
+/* Author Card */
+.author-card { display: flex; align-items: flex-start; gap: 16px; }
+.author-card .avatar-lg {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  flex-shrink: 0;
+}
+.author-card .info { flex: 1; }
+.author-card .info .name {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+.author-card .info .bio {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--medium);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.btn-follow {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 24px;
+  border-radius: 9999px;
+  border: none;
+  background: var(--accent);
+  color: var(--bg);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-follow:active { opacity: 0.8; }
+
+/* Stats Grid */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat-card {
+  background: var(--subtle-bg);
+  border-radius: 12px;
+  padding: 16px 8px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+.stat-card .stat-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--label);
+}
+
+/* Related Articles */
+.related-item {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.related-item:last-child { margin-bottom: 0; }
+.related-thumb {
+  width: 72px; height: 72px;
+  border-radius: 12px;
+  background: var(--subtle-bg);
+  flex-shrink: 0;
+}
+.related-item .related-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dark);
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.related-item .related-meta {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--label);
+}
+
+/* Comment */
+.comment { margin-bottom: 16px; }
+.comment:last-child { margin-bottom: 0; }
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.comment-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--subtle-bg);
+  flex-shrink: 0;
+}
+.comment-name {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dark);
+}
+.comment-time {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--label);
+}
+.comment-text {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.55;
+  padding-left: 36px;
+}
+
+/* Fixed Utility Footer */
+.utility-footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 375px;
+  background: rgba(250,250,250,0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--light-border);
+  padding: 10px 24px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+}
+@media (prefers-color-scheme: dark) {
+  .utility-footer { background: rgba(20,20,20,0.95); }
+}
+html[data-theme="dark"] .utility-footer { background: rgba(20,20,20,0.95); }
+.footer-left { display: flex; gap: 20px; }
+.footer-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.footer-action svg { width: 22px; height: 22px; stroke: var(--dark); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: all 0.2s; }
+.footer-action.liked svg { fill: #EF4444; stroke: #EF4444; }
+.footer-action .count {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--medium);
+}
+.footer-right { display: flex; gap: 10px; }
+.footer-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s;
+}
+.footer-btn:active { transform: scale(0.92); }
+.footer-btn svg { width: 20px; height: 20px; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.btn-bookmark { background: var(--subtle-bg); }
+.btn-bookmark svg { stroke: var(--dark); fill: none; }
+.btn-bookmark.saved svg { fill: var(--dark); }
+.btn-dark-toggle { background: var(--subtle-bg); }
+.btn-dark-toggle svg { stroke: var(--dark); fill: none; }
+.btn-share {
+  background: var(--accent);
+  box-shadow: 0 8px 16px -4px rgba(0,0,0,0.15);
+}
+.btn-share svg { stroke: var(--bg); fill: none; }
+
+/* Bottom spacer */
+.bottom-spacer { height: 110px; }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; opacity: 0; }
+.delay-1 { animation-delay: 0.08s; }
+.delay-2 { animation-delay: 0.18s; }
+.delay-3 { animation-delay: 0.28s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.52s; }
+
+/* Scroll-triggered fade-in */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in { animation: none; opacity: 1; }
+  .reveal { transition: none; opacity: 1; transform: none; }
+  .scroll-progress .bar { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress"><div class="bar" id="progressBar"></div></div>
+
+<!-- Fixed Nav Header -->
+<header class="nav-header" id="navHeader">
+  <div class="nav-icon" role="button" aria-label="Go back">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+  </div>
+  <span class="category">Design & Technology</span>
+  <div class="nav-icon" role="button" aria-label="More options">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+  </div>
+</header>
+
+<!-- Hero & Meta -->
+<section class="hero-section">
+  <h1 class="animate-in delay-1">The Quiet Revolution in Interface Design</h1>
+  <p class="subtitle animate-in delay-2">How restraint became the most powerful tool in a designer's arsenal</p>
+  
+  <div class="author-block animate-in delay-3">
+    <div class="author-avatar"></div>
+    <div class="author-info">
+      <div class="name">Elena Marchetti</div>
+      <div class="meta">
+        <span>Feb 14, 2026</span>
+        <span class="meta-dot"></span>
+        <span>8 min read</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="hero-image animate-in delay-4"></div>
+  <p class="hero-caption animate-in delay-5">Studio Forma's HQ, Milan — where restraint is practiced daily.</p>
+</section>
+
+<!-- TL;DR -->
+<div class="tldr-card reveal">
+  <div class="tldr-label">TL;DR</div>
+  <p>The best interfaces of 2026 succeed by disappearing. Clean typography, generous whitespace, and subtle interactions have replaced the visual excess of earlier web design — proving that what you leave out matters most.</p>
+</div>
+
+<!-- Editorial Body -->
+<section class="editorial-body">
+  <p class="drop-cap reveal">Design has always been a conversation between excess and restraint. In the early days of the web, we celebrated every new capability — drop shadows, gradients, animations that served no purpose beyond proving they could exist. But somewhere along the way, the best designers realized that what you leave out matters more than what you put in.</p>
+  
+  <p class="reveal">The most compelling interfaces of 2026 share a common trait: they disappear. They recede into the background until the moment you need them, then present exactly what's necessary with surgical precision. This isn't minimalism for its own sake — it's functional clarity.</p>
+  
+  <blockquote class="reveal">
+    <p>The best interface is the one you never notice. It simply works, like a well-designed door handle.</p>
+    <cite>— Dieter Rams, Revisited</cite>
+  </blockquote>
+  
+  <h2 class="reveal">Typography as the Primary Vehicle</h2>
+  
+  <p class="reveal">Typography has become the primary vehicle for hierarchy. Where we once relied on heavy borders, colored backgrounds, and iconographic excess, modern editorial design achieves separation through weight, size, and whitespace alone. A single serif typeface, properly set, can carry an entire experience.</p>
+  
+  <p class="reveal">The shift toward mobile-first reading has accelerated this trend. On a 375-pixel canvas, every element must justify its existence. There is no room for decoration that doesn't serve comprehension.</p>
+  
+  <h2 class="reveal">The Role of Whitespace</h2>
+  
+  <p class="reveal">Whitespace is not empty space — it's structural. It guides the eye, creates rhythm, and gives content room to breathe. The most successful editorial sites in 2026 use dramatically more whitespace than their predecessors, and their readers stay longer because of it.</p>
+  
+  <p class="reveal">This is not about austerity. It's about confidence. A design that lets its content stand unadorned is a design that trusts its words.</p>
+  
+  <blockquote class="reveal">
+    <p>Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away.</p>
+    <cite>— Antoine de Saint-Exupéry</cite>
+  </blockquote>
+  
+  <p class="reveal">The implications extend beyond aesthetics. Pages that load fewer decorative elements render faster. Layouts with clear hierarchies are more accessible. Interfaces that respect whitespace translate better across devices. Good design, it turns out, is also good engineering.</p>
+</section>
+
+<!-- Tags -->
+<div class="tag-row reveal">
+  <span class="tag-pill">Design</span>
+  <span class="tag-pill">Typography</span>
+  <span class="tag-pill">UI/UX</span>
+  <span class="tag-pill">Minimalism</span>
+</div>
+
+<!-- Collapsible: Insights -->
+<div class="collapsible-section">
+  <button class="section-header" onclick="toggleSection(this)" aria-expanded="false">
+    <span class="label">Insights</span>
+    <span class="chevron"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+  </button>
+  <div class="section-content">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="value">2.4K</div>
+        <div class="stat-label">Reads</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">89%</div>
+        <div class="stat-label">Finished</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">142</div>
+        <div class="stat-label">Shares</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: Author -->
+<div class="collapsible-section">
+  <button class="section-header" onclick="toggleSection(this)" aria-expanded="false">
+    <span class="label">About the Author</span>
+    <span class="chevron"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+  </button>
+  <div class="section-content">
+    <div class="author-card">
+      <div class="avatar-lg"></div>
+      <div class="info">
+        <div class="name">Elena Marchetti</div>
+        <div class="bio">Design Director at Studio Forma. Writing about the intersection of typography, technology, and human attention.</div>
+        <button class="btn-follow">Follow</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: Related -->
+<div class="collapsible-section">
+  <button class="section-header" onclick="toggleSection(this)" aria-expanded="false">
+    <span class="label">Related</span>
+    <span class="chevron"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+  </button>
+  <div class="section-content">
+    <div class="related-item">
+      <div class="related-thumb"></div>
+      <div>
+        <div class="related-title">Why Serif Fonts Are Making a Comeback</div>
+        <div class="related-meta">5 min read · Jan 28</div>
+      </div>
+    </div>
+    <div class="related-item">
+      <div class="related-thumb"></div>
+      <div>
+        <div class="related-title">The 8px Grid: Still Relevant in 2026</div>
+        <div class="related-meta">4 min read · Feb 2</div>
+      </div>
+    </div>
+    <div class="related-item">
+      <div class="related-thumb"></div>
+      <div>
+        <div class="related-title">Glassmorphism Done Right</div>
+        <div class="related-meta">6 min read · Feb 10</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: Comments -->
+<div class="collapsible-section">
+  <button class="section-header" onclick="toggleSection(this)" aria-expanded="false">
+    <span class="label">Comments · 24</span>
+    <span class="chevron"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+  </button>
+  <div class="section-content">
+    <div class="comment">
+      <div class="comment-header">
+        <div class="comment-avatar"></div>
+        <span class="comment-name">@design_nerd</span>
+        <span class="comment-time">2h ago</span>
+      </div>
+      <p class="comment-text">This perfectly captures what I've been feeling about modern UI. Less really is more.</p>
+    </div>
+    <div class="comment">
+      <div class="comment-header">
+        <div class="comment-avatar"></div>
+        <span class="comment-name">@typophile</span>
+        <span class="comment-time">1h ago</span>
+      </div>
+      <p class="comment-text">The drop-cap trend is back and I'm here for it. Beautiful reading experience.</p>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-spacer"></div>
+
+<!-- Fixed Utility Footer -->
+<footer class="utility-footer">
+  <div class="footer-left">
+    <button class="footer-action" id="likeBtn" aria-label="Like">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span class="count" id="likeCount">47</span>
+    </button>
+    <button class="footer-action" aria-label="Comments">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="count">24</span>
+    </button>
+  </div>
+  <div class="footer-right">
+    <button class="footer-btn btn-dark-toggle" id="darkToggle" aria-label="Toggle dark mode">
+      <svg viewBox="0 0 24 24" id="darkIcon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="footer-btn btn-bookmark" id="bookmarkBtn" aria-label="Bookmark">
+      <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button class="footer-btn btn-share" aria-label="Share">
+      <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+    </button>
+  </div>
+</footer>
+
+<script>
+// Collapsible sections
+function toggleSection(header) {
+  const isOpen = header.classList.toggle('open');
+  header.setAttribute('aria-expanded', isOpen);
+  header.nextElementSibling.classList.toggle('open');
+}
+
+// Scroll progress bar
+const progressBar = document.getElementById('progressBar');
+const navHeader = document.getElementById('navHeader');
+let lastScrollY = 0;
+
+window.addEventListener('scroll', () => {
+  // Progress
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = progress + '%';
+
+  // Smart sticky nav
+  if (scrollTop > lastScrollY && scrollTop > 100) {
+    navHeader.classList.add('hidden');
+  } else {
+    navHeader.classList.remove('hidden');
+  }
+  lastScrollY = scrollTop;
+}, { passive: true });
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Like button
+const likeBtn = document.getElementById('likeBtn');
+const likeCount = document.getElementById('likeCount');
+let liked = false;
+likeBtn.addEventListener('click', () => {
+  liked = !liked;
+  likeBtn.classList.toggle('liked', liked);
+  likeCount.textContent = liked ? '48' : '47';
+});
+
+// Bookmark button
+const bookmarkBtn = document.getElementById('bookmarkBtn');
+let saved = false;
+bookmarkBtn.addEventListener('click', () => {
+  saved = !saved;
+  bookmarkBtn.classList.toggle('saved', saved);
+});
+
+// Dark mode toggle
+const darkToggle = document.getElementById('darkToggle');
+const darkIcon = document.getElementById('darkIcon');
+let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+
+darkToggle.addEventListener('click', () => {
+  dark = !dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+  darkIcon.innerHTML = dark
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+});
+</script>
+</body>
+</html>
